@@ -6,9 +6,10 @@ def setup_cors(app: FastAPI) -> None:
     """Configura CORS"""
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=settings.ALLOWED_ORIGINS,
-        allow_credentials=True,
+        allow_origins=settings.origenes,
+        # La sesión viaja en el header Authorization, no en cookies
+        allow_credentials="*" not in settings.origenes,
         allow_methods=["*"],
         allow_headers=["*"],
-        expose_headers=["X-Total-Count", "X-API-Version"]
+        expose_headers=["X-Total-Count", "X-API-Version", "Content-Disposition"]
     )

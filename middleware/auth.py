@@ -6,15 +6,15 @@ from typing import Dict, Any
 from config import settings
 import logging
 
-security = HTTPBearer()
+security = HTTPBearer(auto_error=False)
 
 async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)) -> Dict[str, Any]:
-    """Valida el token JWT y retorna el usuario. Si falla, lanza 403."""
+    """Valida el token JWT y retorna el usuario. Si falla, lanza 401."""
     logger = logging.getLogger(__name__)
     if not credentials:
         logger.error("No se proporcionaron credenciales JWT.")
         raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
+            status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Credenciales no proporcionadas"
         )
 
@@ -28,14 +28,14 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
         if not (username := payload.get("sub")):
             logger.error("Token inválido: usuario no encontrado en el payload.")
             raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
+                status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Token inválido: usuario no encontrado"
             )
         
         if datetime.now(timezone.utc) > datetime.fromtimestamp(payload["exp"], timezone.utc):
             logger.error("Token expirado.")
             raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
+                status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Token expirado"
             )
         
@@ -47,6 +47,6 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
     except JWTError as e:
         logger.error(f"Error de token: {str(e)}")
         raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail=f"Error de token: {str(e)}"
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Token inválido o vencido"
         )
