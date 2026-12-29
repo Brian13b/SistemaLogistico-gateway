@@ -25,6 +25,10 @@ ROUTE_MAPPING = {
         "service_url": settings.GESTION_SERVICE_URL,
         "target_path": "api/vehiculos"
     },
+    "clientes": {
+        "service_url": settings.GESTION_SERVICE_URL,
+        "target_path": "api/clientes"
+    },
     "viajes": {
         "service_url": settings.GESTION_SERVICE_URL,
         "target_path": "api/viajes"
