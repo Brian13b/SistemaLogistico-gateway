@@ -14,7 +14,13 @@ class Settings(BaseSettings):
     GATEWAY_PORT: int = os.getenv("GATEWAY_PORT", 8000)
     
     # CORS
-    ALLOWED_ORIGINS: List[str] = os.getenv("ALLOWED_ORIGINS", "*").split(",")
+    # Texto separado por comas (también se acepta el formato de lista JSON)
+    ALLOWED_ORIGINS: str = os.getenv("ALLOWED_ORIGINS", "*")
+
+    @property
+    def origenes(self) -> List[str]:
+        limpio = self.ALLOWED_ORIGINS.strip().strip("[]")
+        return [o.strip().strip("\"'") for o in limpio.split(",") if o.strip()]
     
     # Timeouts
     REQUEST_TIMEOUT: int = 30
@@ -26,10 +32,12 @@ class Settings(BaseSettings):
     JWT_EXPIRE_MINUTES: int = int(os.getenv("JWT_EXPIRE_MINUTES", "30")) 
     
     # Rate Limiting
-    RATE_LIMIT_REQUESTS: int = os.getenv("RATE_LIMIT_REQUESTS") 
-    RATE_LIMIT_WINDOW: int = os.getenv("RATE_LIMIT_WINDOW")
+    # Límite de intentos de inicio de sesión / recuperación por usuario e IP
+    LOGIN_MAX_ATTEMPTS: int = 5
+    LOGIN_WINDOW_SECONDS: int = 300
     
     class Config:
         env_file = ".env"
+        extra = "ignore"
 
 settings = Settings()
