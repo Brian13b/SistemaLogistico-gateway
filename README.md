@@ -1,42 +1,43 @@
-# 🚀 API Gateway - Sistema Logístico
+# Sistema Logístico · API Gateway
 
-Este microservicio actúa como el **punto único de entrada** para todo el ecosistema del Sistema Logístico. Su responsabilidad es orquestar las peticiones del frontend, enrutarlas al microservicio correcto y garantizar la seguridad global.
+Punto de entrada único para la aplicación web.
 
----
+Parte de [Sistema Logístico](https://github.com/Brian13b/SistemaLogistico), una plataforma de gestión de flotas basada en microservicios.
 
-## 🌟 Funcionalidades Principales
-- **Centralización:** Unifica múltiples APIs (Backend, Tracking, Facturación) bajo un solo dominio.
-- **Seguridad (AuthN/AuthZ):** Valida tokens **JWT** antes de permitir el paso a servicios protegidos.
-- **Enrutamiento Inteligente:** Redirige tráfico HTTP basándose en prefijos de URL.
-- **Limpieza de API:** Desacopla al cliente de la estructura interna de la red.
+## Funcionalidades
 
----
+- Enrutamiento hacia los servicios de gestión, facturación y tracking
+- Validación de tokens JWT antes de reenviar las peticiones
+- Límite de intentos de inicio de sesión
+- Control de orígenes permitidos (CORS)
 
-## 📚 Flujo de Petición
-1.  🌐 **Cliente:** Envía `GET /api/viajes` con Header `Authorization: Bearer <token>`.
-2.  🛡️ **Gateway:** Intercepta, decodifica y valida la firma y expiración del JWT.
-3.  ✅ **Validación:**
-    - *Token Inválido:* Retorna `401 Unauthorized`.
-    - *Token Válido:* Pasa la petición al servicio `backend-core:8001`.
-4.  🔄 **Proxy:** Recibe la respuesta del microservicio y la entrega al cliente.
+## Tecnologías
 
----
+Python · FastAPI · HTTPX · PyJWT
 
-## 🛡️ Stack Tecnológico
-- **Lenguaje:** Python 3.10+
-- **Framework:** FastAPI
-- **Seguridad:** PyJWT
-- **Cliente HTTP:** Httpx (Async)
+## Ejecución local
 
----
+El entorno completo se levanta desde [devops](https://github.com/Brian13b/SistemaLogistico-devops).
 
-## 🌱 Futuras Actualizaciones
-- [ ] **Rate Limiting:** Protección contra ataques DDoS y abuso de API.
-- [ ] **Cacheo de Respuestas:** Implementar Redis para cachear respuestas frecuentes.
-- [ ] **Documentación Unificada:** Fusionar Swagger/OpenAPI de todos los microservicios en una sola UI.
-- [ ] **Logging Centralizado:** Envío de logs a una pila ELK o Grafana Loki.
+```bash
+pip install -r requirements.txt
+uvicorn main:app --port 8000
+```
+
+## Variables de entorno
+
+| Variable | Descripción |
+| :--- | :--- |
+| `GESTION_SERVICE_URL` | URL del servicio de gestión |
+| `FACTURACION_SERVICE_URL` | URL del servicio de facturación |
+| `TRACKING_SERVICE_URL` | URL de la API de tracking |
+| `JWT_SECRET_KEY` | Clave compartida entre los servicios |
+| `ALLOWED_ORIGINS` | Orígenes permitidos, separados por coma |
 
 ---
 
-## 👤 Autor
-**Brian Battauz** - [GitHub](https://github.com/Brian13b)
+## Autor
+
+**Brian Battauz** · [GitHub](https://github.com/Brian13b)
+
+Un desarrollo de **GB Soluciones Digitales** · Instagram: [@gbsolucionesdigitales](https://www.instagram.com/gbsolucionesdigitales)
