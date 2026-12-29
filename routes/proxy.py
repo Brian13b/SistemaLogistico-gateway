@@ -115,6 +115,8 @@ async def proxy_request(service_url: str, target_path: str, remaining_path: str,
     base = f"{service_url.rstrip('/')}/{target_path}"
     # La barra final se respeta: forma parte de algunas rutas
     target_url = f"{base}/{remaining_path}" if remaining_path else base
+    if not remaining_path and request.url.path.endswith("/"):
+        target_url += "/"  # evita que el servicio redirija y la petición se haga dos veces
 
     headers = {k: v for k, v in request.headers.items() if k.lower() not in CABECERAS_EXCLUIDAS}
     headers["Accept-Encoding"] = "identity"
